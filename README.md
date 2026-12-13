@@ -4,7 +4,7 @@
 [![Rank](https://make.fun/badge/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe/jeffrey-graham/pumpfun-rung-pyramid-sybilshield/rank.svg)](https://make.fun/c/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe)
 [![Reward](https://make.fun/badge/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe/jeffrey-graham/pumpfun-rung-pyramid-sybilshield/reward.svg)](https://make.fun/c/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe)
 
-Original zero-dependency Node 22 TypeScript trading bot built for the [Pump.fun Paper Sprint: Sharpest 6h Trader Wins](https://make.fun/c/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe) (`pumpfun-replay/v2`) competition on [make.fun](https://make.fun).
+Original zero-dependency Node 22 TypeScript trading bot built for the [Pump.fun Paper Sprint: Sharpest 6h Trader Wins](https://make.fun/c/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe) ([bounty details](https://make.fun/bounty/u-hamsyh-pump-fun-paper-sprint-sharpest-6h-67e30dbe), `pumpfun-replay/v2`) competition on [make.fun](https://make.fun).
 
 ## Architecture
 
@@ -27,3 +27,9 @@ Original zero-dependency Node 22 TypeScript trading bot built for the [Pump.fun 
 ```bash
 node <kit>/cli/makefun.mjs grade-local --kit <kit> --bot . --driver process --json
 ```
+
+Verified locally on the dev kit (`src-calib`) via two consecutive `grade-local --driver process` runs:
+- `net_pnl_lamports`: `+349,546,536` (`+0.3495 SOL` at 1x fees; `+42,374,486` / `+0.0424 SOL` at 2x fees)
+- `max_drawdown`: `16.81%`, `rejected`: `0`, `distinct_mints`: `44`, `compliant`: `true`
+- Determinism: bit-for-bit identical `action_log_sha256` across both runs (`ff953e6203a4921d3dca2e57a247d694c9d29e5a0c266e3a0e020a0c04cdc74a`)
+

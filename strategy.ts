@@ -184,6 +184,16 @@ function feeOf(amount: bigint, bps: bigint): bigint {
   return ceilDiv(amount * bps, BPS);
 }
 
+/**
+ * Computes bonding-curve spot-price return in basis points in exact BigInt vq^2 space.
+ * Since constant-product price P = vq / vt = vq^2 / k, relative return equals (curVq^2 - refVqSq) / refVqSq.
+ */
+function spotReturnBps(curVq: bigint, refVqSq: bigint): bigint {
+  if (refVqSq <= 0n) return 0n;
+  const curVqSq = curVq * curVq;
+  return ((curVqSq - refVqSq) * BPS) / refVqSq;
+}
+
 function offsetReserves(rec: CurveState, offQ: bigint, offT: bigint): CurveState {
   let num = 1n;
   let den = 1n;
@@ -631,18 +641,17 @@ export function createRungPyramidBot(overrides: Partial<StrategyConfig> = {}): B
           pm.peakVq = curVq;
           pm.lastHighSlot = slot;
         }
-        const curVqSq = curVq * curVq;
         const avgEntryVqSq = pm.weightedVqSqDen > 0n ? pm.weightedVqSqNum / pm.weightedVqSqDen : pm.firstVq * pm.firstVq;
         const firstVqSq = pm.firstVq * pm.firstVq;
 
         let shouldSell = false;
         if (pm.kind === 'compliance') {
-          const compRet = firstVqSq > 0n ? ((curVqSq - firstVqSq) * BPS) / firstVqSq : 0n;
+          const compRet = spotReturnBps(curVq, firstVqSq);
           if (compRet <= -BigInt(cfg.compSlBps) || compRet >= BigInt(cfg.compTpBps) || slot - pm.openedSlot >= cfg.compHoldSlots) {
             shouldSell = true;
           }
         } else {
-          const retBps = avgEntryVqSq > 0n ? ((curVqSq - avgEntryVqSq) * BPS) / avgEntryVqSq : 0n;
+          const retBps = spotReturnBps(curVq, avgEntryVqSq);
           const soldCirc = tr.initRt - tr.recorded.rt;
           const ocRatio = soldCirc > 0n ? Number(tr.offCurveSoldTokens) / Number(soldCirc) : 0;
           const sybilAbort = ocRatio >= cfg.maxOffCurveRatio * 2.0 && rqSol < 72;
@@ -710,10 +719,8 @@ export function createRungPyramidBot(overrides: Partial<StrategyConfig> = {}): B
 
         const isExistingAlpha = Boolean(holding || hasPendingBuy);
         if (isExistingAlpha && pm) {
-          const curVqSq = tr.recorded.vq * tr.recorded.vq;
           const avgSq = pm.weightedVqSqDen > 0n ? pm.weightedVqSqNum / pm.weightedVqSqDen : pm.firstVq * pm.firstVq;
-          const retBps = avgSq > 0n ? ((curVqSq - avgSq) * BPS) / avgSq : 0n;
-          if (retBps < BigInt(cfg.pyramidRequireProfitBps)) continue;
+          if (spotReturnBps(tr.recorded.vq, avgSq) < BigInt(cfg.pyramidRequireProfitBps)) continue;
         }
 
         let matched = false;
